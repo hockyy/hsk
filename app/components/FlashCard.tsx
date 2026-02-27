@@ -1,12 +1,74 @@
 "use client";
 
 import { useState } from "react";
+import styled from "styled-components";
 import { Card } from "./ui/Card";
 import { Text } from "./ui/Text";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { WordContentDisplay } from "./WordContent";
+import { messages } from "../lib/messages";
 import type { WordContent } from "../lib/types";
+
+const FlashCardInner = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0;
+`;
+
+const ChineseWordWrapper = styled.div`
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+`;
+
+const ChineseWord = styled.div`
+  font-size: ${({ theme }) => theme.fontSizes.chinese};
+  font-weight: 700;
+  color: ${({ theme }) => theme.colors.text};
+  line-height: 1.1;
+  user-select: all;
+  text-align: center;
+  padding: 1.25rem 2.5rem;
+  border-radius: 1rem;
+  background: ${({ theme }) => theme.colors.chineseHighlight}99;
+  border: 1px solid ${({ theme }) => theme.colors.primary}26;
+  letter-spacing: 0.05em;
+  text-shadow: 3px 3px 6px ${({ theme }) => theme.colors.chineseShadow};
+`;
+
+const ErrorBox = styled.div`
+  width: 100%;
+  background: ${({ theme }) => theme.colors.dangerLight};
+  border: 1px solid ${({ theme }) => theme.colors.dangerLightBorder};
+  border-radius: ${({ theme }) => theme.radii.xl};
+  padding: 0.75rem 1rem;
+  margin-top: 0.5rem;
+`;
+
+const ImageInputRow = styled.div`
+  width: 100%;
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+`;
+
+const ErrorText = styled(Text)`
+  color: ${({ theme }) => theme.colors.danger};
+`;
+
+const ActionBar = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  width: 100%;
+`;
 
 interface FlashCardProps {
   word: string;
@@ -33,6 +95,7 @@ export function FlashCard({
 }: FlashCardProps) {
   const [showImageInput, setShowImageInput] = useState(false);
   const [imageURL, setImageURL] = useState(content?.imageURL ?? "");
+  const t = messages.flashCard;
 
   const handleImageSubmit = () => {
     if (imageURL.trim()) {
@@ -42,61 +105,61 @@ export function FlashCard({
   };
 
   return (
-    <Card className="w-full max-w-2xl mx-auto">
-      <div className="flex flex-col items-center gap-2 py-4">
+    <Card style={{ width: "100%", maxWidth: "42rem", margin: "0 auto" }}>
+      <FlashCardInner>
         <Text variant="label">
-          {totalWords} word{totalWords !== 1 ? "s" : ""} in dictionary
+          {t.wordsInDictionary(totalWords)}
         </Text>
 
-        <Text variant="chinese" className="py-6 select-all text-center">
-          {word}
-        </Text>
+        <ChineseWordWrapper>
+          <ChineseWord>{word}</ChineseWord>
+        </ChineseWordWrapper>
 
         {content && <WordContentDisplay content={content} />}
 
         {error && (
-          <div className="w-full bg-red-50 border border-red-200 rounded-xl px-4 py-3 mt-2">
-            <Text variant="caption" className="!text-school-danger">
+          <ErrorBox>
+            <ErrorText variant="caption">
               {error}
-            </Text>
-          </div>
+            </ErrorText>
+          </ErrorBox>
         )}
 
         {showImageInput && (
-          <div className="w-full flex gap-2 mt-2">
-            <div className="flex-1">
+          <ImageInputRow>
+            <div style={{ flex: 1 }}>
               <Input
-                placeholder="Paste image URL..."
+                placeholder={t.imageUrlPlaceholder}
                 value={imageURL}
                 onChange={(e) => setImageURL(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleImageSubmit()}
               />
             </div>
             <Button variant="secondary" size="sm" onClick={handleImageSubmit}>
-              Save
+              {t.save}
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowImageInput(false)}
             >
-              Cancel
+              {t.cancel}
             </Button>
-          </div>
+          </ImageInputRow>
         )}
 
-        <div className="flex flex-wrap items-center justify-center gap-3 mt-4 w-full">
+        <ActionBar>
           <Button
             variant="primary"
             onClick={onFillWithAI}
             disabled={isLoading || !hasApiKey}
-            title={!hasApiKey ? "Set your API key in Settings first" : undefined}
+            title={!hasApiKey ? t.apiKeyHint : undefined}
           >
             {isLoading
-              ? "✨ Generating..."
+              ? `✨ ${t.generating}`
               : content
-                ? "🔄 Regenerate"
-                : "✨ Fill with AI"}
+                ? `🔄 ${t.regenerate}`
+                : `✨ ${t.fillWithAI}`}
           </Button>
           <Button
             variant="secondary"
@@ -105,19 +168,19 @@ export function FlashCard({
               setShowImageInput(!showImageInput);
             }}
           >
-            🖼️ {content?.imageURL ? "Change Image" : "Add Image"}
+            🖼️ {content?.imageURL ? t.changeImage : t.addImage}
           </Button>
           <Button variant="accent" onClick={onNext} disabled={isLoading}>
-            ➡️ Next
+            ➡️ {t.next}
           </Button>
-        </div>
+        </ActionBar>
 
         {!hasApiKey && (
-          <Text variant="caption" className="mt-2">
-            Open <strong>Settings</strong> to add your OpenRouter API key
+          <Text variant="caption" style={{ marginTop: "0.5rem" }}>
+            {t.apiKeyHint}
           </Text>
         )}
-      </div>
+      </FlashCardInner>
     </Card>
   );
 }

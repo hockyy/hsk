@@ -1,8 +1,26 @@
 "use client";
 
+import styled from "styled-components";
 import { Input } from "./ui/Input";
 import { Card } from "./ui/Card";
 import { Text } from "./ui/Text";
+import { messages } from "../lib/messages";
+
+const SettingsForm = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+const Link = styled.a`
+  color: ${({ theme }) => theme.colors.primary};
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+`;
 
 interface SettingsProps {
   apiKey: string;
@@ -12,37 +30,34 @@ interface SettingsProps {
 }
 
 export function Settings({ apiKey, setApiKey, model, setModel }: SettingsProps) {
+  const t = messages.settings;
+
   return (
-    <Card className="w-full max-w-2xl mx-auto animate-in">
-      <Text variant="subheading" className="mb-4">
-        🔧 Settings
+    <Card style={{ width: "100%", maxWidth: "42rem", margin: "0 auto" }}>
+      <Text variant="subheading" style={{ marginBottom: "1rem" }}>
+        🔧 {t.title}
       </Text>
-      <div className="flex flex-col gap-4">
+      <SettingsForm>
         <Input
-          label="OpenRouter API Key"
+          label={t.apiKeyLabel}
           type="password"
           placeholder="sk-or-..."
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
         />
         <Input
-          label="Model"
+          label={t.modelLabel}
           placeholder="openai/gpt-4o"
           value={model}
           onChange={(e) => setModel(e.target.value)}
         />
         <Text variant="caption">
-          Get your API key from{" "}
-          <a
-            href="https://openrouter.ai/keys"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-school-primary hover:underline font-medium"
-          >
-            openrouter.ai/keys
-          </a>
+          {t.apiKeyHint}{" "}
+          <Link href={t.apiKeyLinkUrl} target="_blank" rel="noopener noreferrer">
+            {t.apiKeyLinkText}
+          </Link>
         </Text>
-      </div>
+      </SettingsForm>
     </Card>
   );
 }

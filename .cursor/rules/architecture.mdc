@@ -1,0 +1,42 @@
+---
+description: Architecture and maintainability standards for the HSK Flashcards Next.js project
+globs: "**/*.{ts,tsx,css}"
+alwaysApply: false
+---
+
+# Architecture Standards
+
+## Styling — styled-components
+
+- Use `styled-components` for all styling. No inline CSS objects except for truly dynamic one-off values.
+- All design tokens (colors, font sizes, radii) live in `app/lib/theme.ts` and are accessed via `${({ theme }) => theme.*}`.
+- Never hardcode color hex values in components. Always reference the theme.
+- The theme provider and SSR registry live in `app/lib/registry.tsx`.
+
+## Strings & Translation Readiness
+
+- All user-facing strings must live in `app/lib/messages.ts`, organized by component.
+- Components import from `messages` — never hardcode English strings inline.
+- Emojis/icons are decorative and stay in components.
+
+## Components
+
+- Shared UI primitives go in `app/components/ui/`. Feature components go in `app/components/`.
+- Prefer composition (children, render props) over mega-components.
+- Apply `React.memo` to pure presentational components that receive stable props.
+
+## Hooks & Performance
+
+- Extract logic into custom hooks in `app/hooks/` when a component has 5+ lines of non-render logic.
+- Use `useCallback` for functions passed as props to children.
+- Use `useMemo` for expensive computations or derived data.
+
+## Libraries
+
+- Before writing non-trivial utilities, check for a well-maintained npm package.
+- Use `@hocky/easy-router` for AI-like routing and state persistence.
+- Always wrap third-party libraries in internal abstractions so they can be swapped later.
+
+## TypeScript
+
+- Define shared types in `app/lib/types.ts`. No `any` types.

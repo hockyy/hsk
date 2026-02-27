@@ -37,15 +37,15 @@ export function useWordContent(getModel: () => ReturnType<ReturnType<typeof impo
 
   const updateImageURL = useCallback(
     (word: string, url: string) => {
+      const defaults: WordContent = {
+        meaning: "",
+        exampleSentences: [],
+        similarWords: [],
+        imageURL: "",
+      };
       setContentMap((prev: WordContentMap) => ({
         ...prev,
-        [word]: {
-          meaning: "",
-          exampleSentences: [],
-          similarWords: [],
-          ...prev[word],
-          imageURL: url,
-        },
+        [word]: { ...defaults, ...prev[word], imageURL: url },
       }));
     },
     [setContentMap],

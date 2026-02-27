@@ -1,7 +1,44 @@
 "use client";
 
+import styled from "styled-components";
 import { Text } from "./ui/Text";
 import { Button } from "./ui/Button";
+import { messages } from "../lib/messages";
+
+const HeaderWrapper = styled.header`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem 0;
+`;
+
+const TitleGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+`;
+
+const Logo = styled.span`
+  font-size: 1.875rem;
+`;
+
+const ButtonGroup = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const SettingsButton = styled(Button)<{ $active: boolean }>`
+  ${({ $active, theme }) =>
+    $active &&
+    `
+    background: ${theme.colors.primary}1a;
+    border-color: ${theme.colors.primary}4d;
+  `}
+`;
 
 interface HeaderProps {
   onSettingsToggle: () => void;
@@ -16,29 +53,29 @@ export function Header({
   hasDictionary,
   settingsOpen,
 }: HeaderProps) {
+  const t = messages.header;
+
   return (
-    <header className="flex items-center justify-between w-full max-w-2xl mx-auto py-4">
-      <div className="flex items-center gap-3">
-        <span className="text-3xl" role="img" aria-label="books">
-          📚
-        </span>
-        <Text variant="heading">HSK Flashcards</Text>
-      </div>
-      <div className="flex items-center gap-2">
+    <HeaderWrapper>
+      <TitleGroup>
+        <Logo role="img" aria-label="books">📚</Logo>
+        <Text variant="heading">{t.title}</Text>
+      </TitleGroup>
+      <ButtonGroup>
         {hasDictionary && (
           <Button variant="ghost" size="sm" onClick={onReupload}>
-            📖 Dictionary
+            📖 {t.dictionary}
           </Button>
         )}
-        <Button
+        <SettingsButton
           variant="ghost"
           size="sm"
           onClick={onSettingsToggle}
-          className={settingsOpen ? "!bg-school-primary/10 !border-school-primary/30" : ""}
+          $active={settingsOpen}
         >
-          ⚙️ Settings
-        </Button>
-      </div>
-    </header>
+          ⚙️ {t.settings}
+        </SettingsButton>
+      </ButtonGroup>
+    </HeaderWrapper>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import styled from "styled-components";
 import { useOpenRouter } from "@hocky/easy-router";
 import { Header } from "./components/Header";
 import { Settings } from "./components/Settings";
@@ -8,6 +9,18 @@ import { DictionaryUpload } from "./components/DictionaryUpload";
 import { FlashCard } from "./components/FlashCard";
 import { useDictionary } from "./hooks/useDictionary";
 import { useWordContent } from "./hooks/useWordContent";
+
+const PageWrapper = styled.div`
+  min-height: 100vh;
+  background: ${({ theme }) => theme.colors.cream};
+`;
+
+const ContentColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0 1rem 2rem;
+`;
 
 export default function Home() {
   const [showSettings, setShowSettings] = useState(false);
@@ -35,9 +48,28 @@ export default function Home() {
 
   const content = currentWord ? getContent(currentWord) : null;
 
+  const handleFillWithAI = useCallback(() => {
+    if (currentWord) fillWithAI(currentWord);
+  }, [currentWord, fillWithAI]);
+
+  const handleAddImage = useCallback(
+    (url: string) => {
+      if (currentWord) updateImageURL(currentWord, url);
+    },
+    [currentWord, updateImageURL],
+  );
+
+  const handleLoadDictionary = useCallback(
+    (text: string) => {
+      loadDictionary(text);
+      setShowUpload(false);
+    },
+    [loadDictionary],
+  );
+
   return (
-    <div className="min-h-screen bg-school-cream">
-      <div className="flex flex-col gap-4 px-4 pb-8">
+    <PageWrapper>
+      <ContentColumn>
         <Header
           onSettingsToggle={() => setShowSettings((v) => !v)}
           onReupload={() => setShowUpload((v) => !v)}
@@ -55,12 +87,7 @@ export default function Home() {
         )}
 
         {(!hasDictionary || showUpload) && (
-          <DictionaryUpload
-            onLoad={(text) => {
-              loadDictionary(text);
-              setShowUpload(false);
-            }}
-          />
+          <DictionaryUpload onLoad={handleLoadDictionary} />
         )}
 
         {hasDictionary && currentWord && (
@@ -72,12 +99,12 @@ export default function Home() {
             error={error}
             totalWords={totalWords}
             hasApiKey={!!apiKey}
-            onFillWithAI={() => fillWithAI(currentWord)}
-            onAddImage={(url) => updateImageURL(currentWord, url)}
+            onFillWithAI={handleFillWithAI}
+            onAddImage={handleAddImage}
             onNext={nextWord}
           />
         )}
-      </div>
-    </div>
+      </ContentColumn>
+    </PageWrapper>
   );
 }

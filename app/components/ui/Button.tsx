@@ -1,34 +1,95 @@
 "use client";
 
 import { type ButtonHTMLAttributes } from "react";
+import styled, { css } from "styled-components";
 
-export type ButtonVariant =
-  | "primary"
-  | "secondary"
-  | "accent"
-  | "ghost"
-  | "danger";
-
+export type ButtonVariant = "primary" | "secondary" | "accent" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary:
-    "bg-school-primary text-white hover:bg-school-primary-hover shadow-md hover:shadow-lg border-b-4 border-amber-600 hover:border-amber-700 active:border-b-0 active:mt-1",
-  secondary:
-    "bg-school-secondary text-white hover:bg-school-secondary-hover shadow-md hover:shadow-lg border-b-4 border-emerald-600 hover:border-emerald-700 active:border-b-0 active:mt-1",
-  accent:
-    "bg-school-accent text-white hover:bg-school-accent-hover shadow-md hover:shadow-lg border-b-4 border-pink-500 hover:border-pink-600 active:border-b-0 active:mt-1",
-  ghost:
-    "bg-transparent text-school-text hover:bg-school-border/50 border border-school-border",
-  danger:
-    "bg-school-danger text-white hover:bg-red-600 shadow-md border-b-4 border-red-700 active:border-b-0 active:mt-1",
+const sizeStyles: Record<ButtonSize, ReturnType<typeof css>> = {
+  sm: css`padding: 0.375rem 1rem; font-size: 0.875rem;`,
+  md: css`padding: 0.625rem 1.5rem; font-size: 1rem;`,
+  lg: css`padding: 0.75rem 2rem; font-size: 1.125rem;`,
 };
 
-const sizeClasses: Record<ButtonSize, string> = {
-  sm: "px-4 py-1.5 text-sm",
-  md: "px-6 py-2.5 text-base",
-  lg: "px-8 py-3 text-lg",
+const variantStyles: Record<ButtonVariant, ReturnType<typeof css>> = {
+  primary: css`
+    background: ${({ theme }) => theme.colors.primary};
+    color: white;
+    border-bottom: 4px solid ${({ theme }) => theme.colors.primaryBorder};
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    &:hover:not(:disabled) {
+      background: ${({ theme }) => theme.colors.primaryHover};
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+    &:active:not(:disabled) { border-bottom-width: 0; margin-top: 4px; }
+  `,
+  secondary: css`
+    background: ${({ theme }) => theme.colors.secondary};
+    color: white;
+    border-bottom: 4px solid ${({ theme }) => theme.colors.secondaryBorder};
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    &:hover:not(:disabled) {
+      background: ${({ theme }) => theme.colors.secondaryHover};
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+    &:active:not(:disabled) { border-bottom-width: 0; margin-top: 4px; }
+  `,
+  accent: css`
+    background: ${({ theme }) => theme.colors.accent};
+    color: white;
+    border-bottom: 4px solid ${({ theme }) => theme.colors.accentBorder};
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    &:hover:not(:disabled) {
+      background: ${({ theme }) => theme.colors.accentHover};
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+    &:active:not(:disabled) { border-bottom-width: 0; margin-top: 4px; }
+  `,
+  ghost: css`
+    background: transparent;
+    color: ${({ theme }) => theme.colors.text};
+    border: 1px solid ${({ theme }) => theme.colors.border};
+    &:hover:not(:disabled) {
+      background: ${({ theme }) => theme.colors.border}80;
+    }
+  `,
+  danger: css`
+    background: ${({ theme }) => theme.colors.danger};
+    color: white;
+    border-bottom: 4px solid ${({ theme }) => theme.colors.dangerBorder};
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    &:hover:not(:disabled) {
+      background: ${({ theme }) => theme.colors.dangerHover};
+    }
+    &:active:not(:disabled) { border-bottom-width: 0; margin-top: 4px; }
+  `,
 };
+
+interface StyledButtonProps {
+  $variant: ButtonVariant;
+  $size: ButtonSize;
+}
+
+const StyledButton = styled.button<StyledButtonProps>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  transition: all 150ms ease;
+  cursor: pointer;
+  border: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  ${({ $size }) => sizeStyles[$size]}
+  ${({ $variant }) => variantStyles[$variant]}
+`;
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -38,19 +99,12 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Button({
   variant = "primary",
   size = "md",
-  className = "",
   children,
   ...props
 }: ButtonProps) {
   return (
-    <button
-      className={`inline-flex items-center justify-center gap-2 font-semibold rounded-full
-        transition-all duration-150 cursor-pointer
-        disabled:opacity-50 disabled:cursor-not-allowed disabled:active:mt-0 disabled:active:border-b-4
-        ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
-      {...props}
-    >
+    <StyledButton $variant={variant} $size={size} {...props}>
       {children}
-    </button>
+    </StyledButton>
   );
 }

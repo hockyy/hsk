@@ -1,71 +1,119 @@
 "use client";
 
+import { memo } from "react";
+import styled from "styled-components";
 import { Text } from "./ui/Text";
+import { messages } from "../lib/messages";
 import type { WordContent } from "../lib/types";
+
+const Container = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  width: 100%;
+  text-align: left;
+`;
+
+const ImageWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+`;
+
+const WordImage = styled.img`
+  max-height: 12rem;
+  border-radius: ${({ theme }) => theme.radii.xl};
+  object-fit: cover;
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+`;
+
+const ContentBlock = styled.div`
+  background: ${({ theme }) => theme.colors.cream}99;
+  border-radius: ${({ theme }) => theme.radii.xl};
+  padding: 0.75rem 1.25rem;
+  border: 1px solid ${({ theme }) => theme.colors.border}80;
+`;
+
+const SentenceList = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+`;
+
+const TagList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+`;
+
+const Tag = styled.span`
+  display: inline-block;
+  background: ${({ theme }) => theme.colors.primary}26;
+  color: ${({ theme }) => theme.colors.primaryHover};
+  font-weight: 600;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+`;
 
 interface WordContentDisplayProps {
   content: WordContent;
 }
 
-export function WordContentDisplay({ content }: WordContentDisplayProps) {
+export const WordContentDisplay = memo(function WordContentDisplay({
+  content,
+}: WordContentDisplayProps) {
+  const t = messages.wordContent;
+
   return (
-    <div className="flex flex-col gap-5 mt-4 w-full text-left">
+    <Container>
       {content.imageURL && (
-        <div className="flex justify-center">
+        <ImageWrapper>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={content.imageURL}
-            alt="Word illustration"
-            className="max-h-48 rounded-xl object-cover border border-school-border shadow-sm"
-          />
-        </div>
+          <WordImage src={content.imageURL} alt={t.imageAlt} />
+        </ImageWrapper>
       )}
 
-      <div className="bg-school-cream/60 rounded-xl px-5 py-3 border border-school-border/50">
-        <Text variant="label" className="mb-1">
-          Meaning
+      <ContentBlock>
+        <Text variant="label" style={{ marginBottom: "0.25rem", display: "block" }}>
+          {t.meaning}
         </Text>
-        <Text variant="body" className="text-lg">
+        <Text variant="body" style={{ fontSize: "1.125rem" }}>
           {content.meaning}
         </Text>
-      </div>
+      </ContentBlock>
 
       {content.exampleSentences.length > 0 && (
         <div>
-          <Text variant="label" className="mb-2 block">
-            Example Sentences
+          <Text variant="label" style={{ marginBottom: "0.5rem", display: "block" }}>
+            {t.exampleSentences}
           </Text>
-          <ul className="flex flex-col gap-2">
+          <SentenceList>
             {content.exampleSentences.map((sentence, i) => (
-              <li
-                key={i}
-                className="bg-school-cream/60 rounded-xl px-5 py-3 border border-school-border/50"
-              >
+              <ContentBlock as="li" key={i}>
                 <Text variant="body">{sentence}</Text>
-              </li>
+              </ContentBlock>
             ))}
-          </ul>
+          </SentenceList>
         </div>
       )}
 
       {content.similarWords.length > 0 && (
         <div>
-          <Text variant="label" className="mb-2 block">
-            Similar Words
+          <Text variant="label" style={{ marginBottom: "0.5rem", display: "block" }}>
+            {t.similarWords}
           </Text>
-          <div className="flex flex-wrap gap-2">
+          <TagList>
             {content.similarWords.map((word, i) => (
-              <span
-                key={i}
-                className="inline-block bg-school-primary/15 text-school-primary-hover
-                  font-semibold px-3.5 py-1.5 rounded-full text-sm"
-              >
-                {word}
-              </span>
+              <Tag key={i}>{word}</Tag>
             ))}
-          </div>
+          </TagList>
         </div>
       )}
-    </div>
+    </Container>
   );
-}
+});

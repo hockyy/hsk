@@ -1,9 +1,39 @@
 "use client";
 
 import { useCallback, useRef } from "react";
+import styled from "styled-components";
 import { Card } from "./ui/Card";
 import { Text } from "./ui/Text";
 import { Button } from "./ui/Button";
+import { messages } from "../lib/messages";
+
+const DropZone = styled.div`
+  border: 2px dashed ${({ theme }) => theme.colors.primary}66;
+  border-radius: 1rem;
+  padding: 3rem;
+  cursor: pointer;
+  transition: border-color 200ms, background 200ms;
+
+  &:hover {
+    border-color: ${({ theme }) => theme.colors.primary}b3;
+    background: ${({ theme }) => theme.colors.primary}0d;
+  }
+`;
+
+const Emoji = styled.span`
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 1rem;
+`;
+
+const DropHintText = styled(Text)`
+  color: ${({ theme }) => theme.colors.textLight};
+  margin-bottom: 1rem;
+`;
+
+const HiddenInput = styled.input`
+  display: none;
+`;
 
 interface DictionaryUploadProps {
   onLoad: (text: string) => void;
@@ -11,6 +41,7 @@ interface DictionaryUploadProps {
 
 export function DictionaryUpload({ onLoad }: DictionaryUploadProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const t = messages.dictionaryUpload;
 
   const handleFile = useCallback(
     (file: File) => {
@@ -42,33 +73,30 @@ export function DictionaryUpload({ onLoad }: DictionaryUploadProps) {
   );
 
   return (
-    <Card className="w-full max-w-2xl mx-auto text-center">
-      <div
+    <Card style={{ width: "100%", maxWidth: "42rem", margin: "0 auto", textAlign: "center" }}>
+      <DropZone
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-school-primary/40 rounded-2xl p-12
-          hover:border-school-primary/70 hover:bg-school-primary/5 transition-colors cursor-pointer"
         onClick={() => fileRef.current?.click()}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}
       >
-        <input
+        <HiddenInput
           ref={fileRef}
           type="file"
           accept=".txt"
-          className="hidden"
           onChange={handleChange}
         />
-        <span className="text-5xl block mb-4">📝</span>
-        <Text variant="heading" className="mb-2">
-          Upload Your Dictionary
+        <Emoji>📝</Emoji>
+        <Text variant="heading" style={{ marginBottom: "0.5rem" }}>
+          {t.title}
         </Text>
-        <Text variant="body" className="text-school-text-light mb-4">
-          Drop a .txt file here or click to browse
-        </Text>
-        <Text variant="caption">One Chinese word per line</Text>
-        <div className="mt-6">
+        <DropHintText variant="body">
+          {t.dropHint}
+        </DropHintText>
+        <Text variant="caption">{t.formatHint}</Text>
+        <div style={{ marginTop: "1.5rem" }}>
           <Button
             variant="primary"
             size="lg"
@@ -77,10 +105,10 @@ export function DictionaryUpload({ onLoad }: DictionaryUploadProps) {
               fileRef.current?.click();
             }}
           >
-            Choose File
+            {t.chooseFile}
           </Button>
         </div>
-      </div>
+      </DropZone>
     </Card>
   );
 }
