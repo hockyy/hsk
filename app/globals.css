@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fffbf0;
+  --foreground: #3f3f46;
+
+  --school-cream: #fffbf0;
+  --school-card: #ffffff;
+  --school-primary: #f59e0b;
+  --school-primary-hover: #d97706;
+  --school-secondary: #10b981;
+  --school-secondary-hover: #059669;
+  --school-accent: #f472b6;
+  --school-accent-hover: #ec4899;
+  --school-danger: #ef4444;
+  --school-text: #3f3f46;
+  --school-text-light: #71717a;
+  --school-text-lighter: #a1a1aa;
+  --school-border: #e4e4e7;
+
+  --school-chinese-size: 4rem;
+  --school-heading-size: 1.5rem;
+  --school-body-size: 1rem;
+  --school-caption-size: 0.875rem;
+  --school-radius: 1.25rem;
+  --school-radius-sm: 0.75rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-school-cream: var(--school-cream);
+  --color-school-card: var(--school-card);
+  --color-school-primary: var(--school-primary);
+  --color-school-primary-hover: var(--school-primary-hover);
+  --color-school-secondary: var(--school-secondary);
+  --color-school-secondary-hover: var(--school-secondary-hover);
+  --color-school-accent: var(--school-accent);
+  --color-school-accent-hover: var(--school-accent-hover);
+  --color-school-danger: var(--school-danger);
+  --color-school-text: var(--school-text);
+  --color-school-text-light: var(--school-text-light);
+  --color-school-text-lighter: var(--school-text-lighter);
+  --color-school-border: var(--school-border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
